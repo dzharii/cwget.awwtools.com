@@ -2879,6 +2879,79 @@ s32 main(void) {
     </documentation>
   </library>
 
+  <library id="inih" fsName="inih">
+    <!-- Downloads track the latest contents of the upstream default branch (master), not a fixed release. -->
+    <files>
+      <file path="ini.h" url="https://raw.githubusercontent.com/benhoyt/inih/refs/heads/master/ini.h" />
+      <file path="ini.c" url="https://raw.githubusercontent.com/benhoyt/inih/refs/heads/master/ini.c" />
+      <file path="LICENSE.txt" url="https://raw.githubusercontent.com/benhoyt/inih/refs/heads/master/LICENSE.txt" />
+    </files>
+    <suffixDir>benhoyt/inih</suffixDir>
+    <version>master</version>
+    <title>inih</title>
+    <description>Parses INI configuration files, strings, and streams through a callback for each section/key/value pair. Supports comments and multiline values.</description>
+    <categories>configuration, ini, parsing, embedded</categories>
+    <sampleCode><![CDATA[
+#include <stdio.h>
+#include "ini.h"
+
+/*
+Input data (INI):
+; Server settings
+[server]
+host = localhost
+port = 8080
+
+Expected output:
+[server] host = localhost
+[server] port = 8080
+Parsed 2 settings.
+*/
+
+static int print_setting(void *user, const char *section, const char *name,
+                         const char *value) {
+    int *count = user;
+    printf("[%s] %s = %s\n", section, name, value);
+    ++*count;
+    return 1;
+}
+
+int main(void) {
+    const char *config =
+        "; Server settings\n"
+        "[server]\n"
+        "host = localhost\n"
+        "port = 8080\n";
+    int count = 0;
+    int result = ini_parse_string(config, print_setting, &count);
+
+    if (result != 0) {
+        fprintf(stderr, "Could not parse configuration (code %d).\n", result);
+        return 1;
+    }
+
+    printf("Parsed %d settings.\n", count);
+    return 0;
+}
+    ]]></sampleCode>
+    <licenseSummary>BSD-3-Clause license; copyright Ben Hoyt (LICENSE.txt included)</licenseSummary>
+    <licenseUrl>https://github.com/benhoyt/inih/blob/master/LICENSE.txt</licenseUrl>
+    <documentation>
+      <link>
+        <url>https://github.com/benhoyt/inih</url>
+        <urlDescription>Source code (GitHub)</urlDescription>
+      </link>
+      <link>
+        <url>https://github.com/benhoyt/inih/blob/master/README.md</url>
+        <urlDescription>Usage, compile-time options, and examples</urlDescription>
+      </link>
+      <link>
+        <url>https://github.com/benhoyt/inih/blob/master/ini.h</url>
+        <urlDescription>C API and parser return codes</urlDescription>
+      </link>
+    </documentation>
+  </library>
+
 </libraries>
     </script>
   </section>
