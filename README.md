@@ -1,6 +1,6 @@
 # cwget: wget package manager for C
 
-✨**cwget** is a single page helper (‼️**HTML FILE**‼️) for working with single file C libraries. It generates ready to paste commands and scripts to download a library, drop in a minimal sample program, and compile it on POSIX shells or Windows PowerShell. The page is fully static and is published as `docs/index.html` for GitHub Pages.
+✨**cwget** is a single page helper (‼️**HTML FILE**‼️) for working with (almost) single-file C libraries. It generates ready-to-run commands and scripts to download a library, drop in a minimal sample program, and compile it on POSIX shells or Windows PowerShell. The page is fully static and is published as `docs/index.html` for GitHub Pages.
 
 I call it a "package manager" as a joke, but it does somewhat manage package downloads, so it's not entirely inaccurate.
 
@@ -8,11 +8,11 @@ I call it a "package manager" as a joke, but it does somewhat manage package dow
 
 ## Features
 
-- Catalog of single file C libraries (currently stb) with descriptions, tags, and license info
-- One line download commands for POSIX (wget, curl) and PowerShell (curl, wget, `Invoke-WebRequest`)
+- Catalog of (almost) single-file C libraries with descriptions, tags, and license info
+- One-line download commands for POSIX (`wget`, `curl`) and PowerShell (`Invoke-WebRequest`)
 - Install scripts that create the directory, download the library, write a sample C file, and compile it
 - Minimal example program per library that is designed to compile if you follow the generated commands
-- Configurable base directory, platform (POSIX or PowerShell), and theme (system, light, dark)
+- A saved base directory and per-library shell selection (Bash or PowerShell)
 - Search across library name, file name, description, and tags, plus tag based filtering
 - Table of contents and "works well with" links to jump between related libraries
 - Copy to clipboard buttons for every command and code block, with small on page feedback
@@ -93,4 +93,6 @@ There is no build step. To run cwget locally:
 - Open `docs/index.html` directly in a browser, or
 - Serve the `docs` directory with any static HTTP server
 
-All functionality (search, command generation, scripts, theming, settings) works the same locally and on GitHub Pages.
+Search, commands, and install scripts work the same locally and on GitHub Pages.
+
+With Playwright and Chromium installed, run the browser checks with `node --test tests/catalog.test.mjs`.

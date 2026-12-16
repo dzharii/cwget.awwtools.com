@@ -2,17 +2,11 @@
   "use strict";
 
   const LOG_PREFIX = "[wget-pm]";
-  const STORAGE_KEYS = {
-    baseDir: "cwget.baseDir",
-    theme: "cwget.theme",
-  };
+  const BASE_DIR_KEY = "cwget.baseDir";
 
   const selectors = {
     baseDirInput: document.getElementById("baseDirInput"),
     baseDirOverride: document.getElementById("baseDirOverride"),
-    themeOverride: document.getElementById("themeOverride"),
-    themeSelect: document.getElementById("themeSelect"),
-    resetButton: document.getElementById("resetSettings"),
     searchInput: document.getElementById("searchInput"),
     filterHint: document.getElementById("filterHint"),
     tocList: document.getElementById("tocList"),
@@ -22,10 +16,7 @@
 
   const state = {
     baseDirDefault: "external",
-    settings: {
-      baseDir: "external",
-      theme: "system",
-    },
+    baseDir: "external",
     libraries: [],
     filterQuery: "",
     hashTarget: decodeURIComponent(window.location.hash || "").replace("#", ""),
@@ -299,49 +290,30 @@
     return { baseDir, defaultVersion, libraries };
   }
 
-  function loadSettings(baseDirDefault) {
-    const storedBaseDir = localStorage.getItem(STORAGE_KEYS.baseDir);
-    const storedTheme = localStorage.getItem(STORAGE_KEYS.theme);
-
+  function loadBaseDir(baseDirDefault) {
     state.baseDirDefault = baseDirDefault;
-    state.settings.baseDir = normalizeBaseDir(storedBaseDir, baseDirDefault);
-    state.settings.theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : "system";
-
-    selectors.baseDirInput.value = state.settings.baseDir;
-    selectors.themeSelect.value = state.settings.theme;
-    updateOverrideIndicators();
-    applyTheme(state.settings.theme);
+    state.baseDir = normalizeBaseDir(localStorage.getItem(BASE_DIR_KEY), baseDirDefault);
+    selectors.baseDirInput.value = state.baseDir;
+    updateBaseDirOverride();
   }
 
-  function saveSetting(key, value) {
+  function saveBaseDir() {
     try {
-      localStorage.setItem(key, value);
+      localStorage.setItem(BASE_DIR_KEY, state.baseDir);
     } catch (error) {
       logError("localStorage.setItem failed", error);
     }
   }
 
-  function applyTheme(theme) {
-    document.body.classList.remove("theme-system", "theme-light", "theme-dark");
-    const themeClass = theme === "light" || theme === "dark" ? `theme-${theme}` : "theme-system";
-    document.body.classList.add(themeClass);
-    log("theme applied", themeClass);
-  }
-
-  function updateOverrideIndicators() {
-    const baseOverride = state.settings.baseDir !== normalizeBaseDir(state.baseDirDefault, "external");
+  function updateBaseDirOverride() {
+    const baseOverride = state.baseDir !== normalizeBaseDir(state.baseDirDefault, "external");
     if (selectors.baseDirOverride) {
       selectors.baseDirOverride.classList.toggle("visible", baseOverride);
-    }
-
-    const themeOverride = state.settings.theme !== "system";
-    if (selectors.themeOverride) {
-      selectors.themeOverride.classList.toggle("visible", themeOverride);
     }
   }
 
   function computeRenderData(lib) {
-    const dirs = buildInstallDirs(state.settings.baseDir, lib.suffixDir);
+    const dirs = buildInstallDirs(state.baseDir, lib.suffixDir);
     const posixLibraryPaths = lib.files.map((file) => `${dirs.posix}/${file.path}`);
     const winLibraryPaths = lib.files.map((file) => `${dirs.win}/${file.path}`);
     const posixTestPath = `${dirs.posix}/${lib.testFile}`;
@@ -859,20 +831,6 @@
     }
   }
 
-  function resetSettings() {
-    state.settings.baseDir = normalizeBaseDir(state.baseDirDefault, "external");
-    state.settings.theme = "system";
-    state.shellSelections = {};
-    selectors.baseDirInput.value = state.settings.baseDir;
-    selectors.themeSelect.value = state.settings.theme;
-    Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
-    updateOverrideIndicators();
-    applyTheme(state.settings.theme);
-    applyFilters();
-    safeRenderAll();
-    log("settings reset");
-  }
-
   function renderAll() {
     renderLibraries();
     renderToc();
@@ -897,20 +855,12 @@
 
   function bindEvents() {
     selectors.baseDirInput.addEventListener("input", (event) => {
-      state.settings.baseDir = normalizeBaseDir(event.target.value, state.baseDirDefault);
-      saveSetting(STORAGE_KEYS.baseDir, state.settings.baseDir);
-      updateOverrideIndicators();
+      state.baseDir = normalizeBaseDir(event.target.value, state.baseDirDefault);
+      saveBaseDir();
+      updateBaseDirOverride();
       applyFilters();
       safeRenderAll();
-      log("baseDir changed", state.settings.baseDir);
-    });
-
-    selectors.themeSelect.addEventListener("change", (event) => {
-      state.settings.theme = event.target.value;
-      saveSetting(STORAGE_KEYS.theme, state.settings.theme);
-      applyTheme(state.settings.theme);
-      updateOverrideIndicators();
-      log("theme changed", state.settings.theme);
+      log("baseDir changed", state.baseDir);
     });
 
     selectors.searchInput.addEventListener("input", (event) => {
@@ -918,8 +868,6 @@
       applyFilters();
       safeRenderAll();
     });
-
-    selectors.resetButton.addEventListener("click", resetSettings);
 
     selectors.libraryContainer.addEventListener("click", (event) => {
       const tag = event.target.closest(".tag");
@@ -939,11 +887,10 @@
       setMessage("");
       log("init start");
       const parsed = readXml();
-      state.baseDirDefault = parsed.baseDir;
       state.libraries = parsed.libraries;
       state.libraryLookup = Object.fromEntries(parsed.libraries.map((lib) => [lib.id, lib]));
       loadBookmarks(parsed.libraries);
-      loadSettings(parsed.baseDir);
+      loadBaseDir(parsed.baseDir);
       bindEvents();
       applyFilters();
       safeRenderAll();

@@ -55,13 +55,9 @@ D00 User configurable settings and persistence
 
 The user must be able to change the base installation directory from the UI. The page exposes a text field where the user can type a path such as `external` or `vendor/c_libs`. This base directory input applies globally to all libraries. The commands and scripts recompute live when the user changes the value. The default value for this input is read from `baseDir` in the XML.
 
-The page also exposes controls for platform and theme. Platform selection at minimum allows the user to choose between POSIX and PowerShell. This selection controls which commands are shown by default and which script is highlighted. The theme control allows the user to select light mode, dark mode, or system default.
+Each library has a Bash or PowerShell selector. It controls which commands and scripts are visible for that library.
 
-All user settings must be stored in `localStorage`. At minimum the implementation must persist the base directory, the last selected platform, and the theme selection. When the user visits or reloads the page, the JavaScript must read these values and apply them. If there is no stored value, the defaults from XML and system preference are used.
-
-The UI must indicate which settings are user overridden. For example, if the base directory differs from the XML default, a small marker or tooltip near the input can say that this value comes from user settings. The exact visual indicator is flexible, but the user must be able to tell that they changed the value.
-
-There must be a clear reset mechanism. A reset button must restore all settings to their defaults, including base directory, platform, and theme, and must clear the stored values in `localStorage`. The reset button should be easy to find near the settings controls.
+Persist the base directory in `localStorage` and indicate when it differs from the XML default. Use the XML default when no directory is stored or the input is cleared.
 
 E00 Search, tags, and table of contents
 
@@ -89,7 +85,7 @@ All command and code blocks must have dedicated copy buttons. The implementation
 
 The CSS must be updated so that command and code blocks wrap instead of forcing horizontal scrolling. For example, the implementation can use `white-space: pre-wrap` combined with `word-break` or `overflow-wrap` rules on `pre` and `code` elements to allow long commands to break across lines. The aim is to avoid horizontal scroll bars while preserving readability.
 
-Light and dark theme support must be added. The base styles must support both themes, using CSS variables or similar. The default theme follows the system setting via `prefers-color-scheme`. When the user selects a specific theme with the toggle, that selection overrides the system preference and is stored in local storage. The body element can receive a class such as `theme-light` or `theme-dark` to control appearance.
+Use a fixed light color scheme.
 
 G00 Install script generation details
 
